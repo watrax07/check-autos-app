@@ -1,105 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>CHECK AUTOS - INSPECCIÓN VEHICULAR</title>
-
-  <!-- Librerías PDF -->
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-
-  <link rel="stylesheet" href="styles.css">
-  <img id="fixedLogo" src="logo.png" style="display:none;" />
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <title>Check Autos - Inspección vehicular</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="vendor/jspdf.umd.min.js" defer></script>
+  <script src="js/app.js" type="module"></script>
 </head>
-
 <body>
-  <header>
-    <h1>CHECK AUTOS - INSPECCIÓN VEHICULAR</h1>
-    <div class="actions">
-      <button type="button" id="btnReset">Limpiar</button>
-      <button type="button" class="primary" id="btnPdf">Finalizar y Descargar PDF</button>
-    </div>
-  </header>
-
-  <main>
-    <div id="exportArea">
-
-      <div class="card">
-        <div class="grid-4">
-          <div>
-            <label>Placa</label>
-            <input id="placa" type="text" placeholder="Ej: ABC123"/>
-          </div>
-
-          <div>
-            <label>Modelo</label>
-            <input id="modelo" type="text" placeholder="Ej: Toyota Corolla"/>
-          </div>
-
-          <div>
-            <label>Año</label>
-            <input id="anio" type="text" placeholder="Ej: 2018"/>
-          </div>
-
-          <div>
-            <label>Fecha de Inspección</label>
-            <input id="fecha" type="date"/>
-          </div>
-
-      
-        </div>
-      </div>
-
-      <!-- SECCIONES -->
-      <div class="card">
-        <h2 class="section-title">1. Carrocería</h2>
-        <div id="section-carroceria"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">2. Habitáculo</h2>
-        <div id="section-habitaculo"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">3. Motor (parte superior / visual)</h2>
-        <div id="section-motor-superior"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">4. Motor (parte inferior)</h2>
-        <div id="section-motor-inferior"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">5. Suspensión y Dirección</h2>
-        <div id="section-suspension"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">6. Llantas y Frenos</h2>
-        <div id="section-llantas"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">7. Conclusiones</h2>
-        <label>Conclusión general y recomendación de compra</label>
-        <textarea id="conclusiones" placeholder="Ej: Vehículo en buen estado general, se recomienda..."></textarea>
-      </div>
-
-
-      <!-- FOTOS -->
-      <div class="card">
-        <h2 class="section-title">8. Fotos (referencial)</h2>
-        <p class="muted">Sube fotos y se incluirán automáticamente en el PDF.</p>
-        <div class="photo-grid" id="photos"></div>
-      </div>
-
-    </div>
-  </main>
-
-  <script src="script.js" defer></script>
+  <div id="app"><p class="cargando">Cargando…</p></div>
+  <dialog id="dialogo"></dialog>
+  <div id="aviso" role="status" aria-live="polite"></div>
+  <noscript>Esta página necesita JavaScript.</noscript>
 </body>
 </html>
