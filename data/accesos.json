@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "usuarios": {
+  "jurandir": {
+   "sal": "lSKXx3fzlH4rqYucAPhxvg==",
+   "iter": 600000,
+   "llave": {
+    "iv": "ZyqU2cAtgjcZ+zMC",
+    "ct": "2+1fnSbNJMZ6lX8ZabBgEqlCYeLOFFdtT/PPR7PzfTBV6s7TDjvq1JY0glEsPIE7fvh63Mpq1CbDHQTh4VY="
+   },
+   "caja": {
+    "iv": "E+mcqMc+pajs4w9w",
+    "ct": "7ySjlQf6I9AKJjtleBWrsn27ziOHII2YwbOZ/oKvehjywKjWZ9gRbmZkk+ItOCwiQN2vHgQSmv+lEcQMn+gO8eXO9it/NnsZ+ohsk9Ki66sQ8qmsBvq1g4+bztWxCioIO6OKQ2ZE9RB+J4c1ibOdo0AkCPhFU/rtCUCohMBx6xwnKS2AZcOl5DPxXuziSqAEQA8mtBPgqtQggtRKUQBo5cIb2pkJwKbjLE0+uUUciPOrRHepSe21ZZliOHatggWh5CrjQNa1wK/YopivbMmjQ4e3ZnkM1MI7HlV5+n4gZXWrCQh/6tKl5Eo="
+   }
+  }
+ },
+ "admin": {
+  "iv": "abCGU+6k3ApwkCe2",
+  "ct": "+7DCHjHhkC4FWG5FLcr32ZG56YmBZRkx02yFxo8aIh/rPkPhz+r/i2qKR8f5laX5ciWvnNSNCOxKpSni1SDknB1HI0RJz6OSVI35VkaQEGROzHzTktsdJoXIhbbjk3AuXSLHKWrF/nwMWb6OjYhSjb0UG0BWEHy0r+I/nzk1gdnSUw01f+V4gtsJqogj+lqdgDnpeQBAfiVIPMQef1d9ZcHYeOfnfo+LPPNNrOSbln8+jmqm5bky9hoVX5oRKGYFxvyECG8s8+GMZfROUWym06NuXFtY8hwfie3qsfydwHRWMwn4IuuxRLLUfya3oPB/Wa0nRk6/zbW1c6+SrJjIFXCQlbC9f8tNEgcdk8gRapsZMr8ffsIwXV73eJ7X5p+4da6dy2D1ywmqrp51XnieiB1yLhPBTDJ2wbUwGkYVJ1p/Z7pHerFN/f/aP3nGDhEOhy6RDdvw+0lmrnmcIcG0vPxPgwc2Phd9N5300PCtV6jkUG2S4CZCpaOJvbxPztuJ8ipTM1YVlPcQLnoEmO79yuoLCsrDc93CR7tkEiulX+zc43Pw6ao5Djf8eXA="
+ }
+}
