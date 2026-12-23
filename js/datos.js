@@ -9,17 +9,23 @@ export let sesion = null; // {usuario, llave, id, nombre, rol, token, llaveAdmin
 const ahora = () => new Date().toISOString();
 
 /* ---------- Accesos: archivo público con todo su contenido cifrado ---------- */
-async function leerAccesos() {
-  try { return JSON.parse(await gh.leerTexto(repoPagina, archivoAccesos, sesion?.tokenAdmin)); }
+// Sin llave GitHub permite pocas consultas por hora y por conexión, así que se usa la de la
+// sesión si la hay y, como último recurso, la copia publicada junto a la página.
+async function leerAccesos(token = sesion?.tokenAdmin || sesion?.token) {
+  try { return JSON.parse(await gh.leerTexto(repoPagina, archivoAccesos, token)); }
   catch (e) {
+    if (token && [401, 403, 404].includes(e.estado)) return leerAccesos(null); // llave renovada, vencida o sin permiso
     if (e.estado === 404) return null;
-    // Sin sesión GitHub limita las consultas por IP: se usa la copia de la página.
     const r = await fetch(archivoAccesos, { cache: "no-store" }).catch(() => null);
     if (r?.ok) return r.json();
+    e.sinCopia = r?.status === 404;
     throw e;
   }
 }
-export const estaConfigurado = async () => !!(await leerAccesos());
+export async function estaConfigurado() {
+  try { return !!(await leerAccesos()); }
+  catch (e) { if (e.sinCopia) return false; throw e; } // nunca se publicó: falta configurar
+}
 const normalizar = u => u.trim().toLowerCase();
 
 async function abrirSesion(accesos, usuario, llave) {
@@ -43,7 +49,7 @@ export async function recuperarSesion() {
   try { guardada = JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch { /* dato dañado */ }
   if (!guardada) return;
   let accesos;
-  try { accesos = await leerAccesos(); } catch { sesion = guardada; return; } // sin internet: se sigue trabajando
+  try { accesos = await leerAccesos(guardada.tokenAdmin || guardada.token); } catch { sesion = guardada; return; } // sin internet: se sigue trabajando
   try { await abrirSesion(accesos, guardada.usuario, guardada.llave); } catch { await salir(); }
 }
 export async function salir() {
