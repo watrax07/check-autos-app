@@ -2,7 +2,7 @@ import { CONFIG } from "./config.js";
 import * as D from "./datos.js";
 import { claveSugerida, idAleatorio } from "./cripto.js";
 import { ESTADOS, TIPOS_DANO, DICTAMENES, SERVICIOS, PLANES, planDe, serviciosDe, seccionesDe, puntosDe, tiene, conMapa, resumen, fechaCorta, fechaHora, hoyISO, isoLocal } from "./catalogo.js";
-import { svgAuto, VISTAS, ZONAS, zonaDe, centroDe } from "./auto.js";
+import { svgAuto, VISTAS, zonaDe, centroDe } from "./auto.js";
 import { crearPdf, nombrePdf } from "./pdf.js";
 import * as local from "./local.js";
 
@@ -29,6 +29,7 @@ async function con(boton, fn) {
 
 /* ---------- Marco y rutas ---------- */
 const icono = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const COMPARTIR = icono("M12 15V3M7.5 7 12 3l4.5 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7");
 const ICONOS = { "": icono("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"), panel: icono("M5 20v-7M12 20V4M19 20v-11"), usuarios: icono("M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM1.500 21c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4a4 4 0 0 1 0 7M18 15c3 .5 4.500 2.500 4.500 6"), llaves: icono("M8 20a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM11.500 11.500 20 3M16 7l3 3") };
 const marco = (cuerpo, activa) => `
   <header class="barra${D.esAdmin() ? " admin" : ""}"><a class="marca" href="#/"><span><img src="logo.png" alt=""></span><b>Check Autos</b></a>
@@ -176,10 +177,9 @@ function pasoAuto() {
   const c = $('[data-cuenta="auto"]'); if (c) c.textContent = insp.danos.length;
 }
 function dialogoDano(d, esNuevo) {
-  dialogo.innerHTML = `<form data-form="dano"><h2>${esNuevo ? "Nuevo daño" : "Editar daño"}</h2>
-    <label>Parte<select name="zona">${opciones(Object.fromEntries(ZONAS.map(z => [z.id, z.nombre])), d.zona)}</select></label>
-    <fieldset class="tipos"><legend>Tipo de daño</legend>${Object.entries(TIPOS_DANO).map(([k, t]) => `<label class="opcion"><input type="radio" name="tipo" value="${k}" ${d.tipo === k ? "checked" : ""} required><i style="background:${color(t)}"></i>${t.texto}</label>`).join("")}</fieldset>
-    <label>Detalle<textarea name="nota" maxlength="300" rows="3" placeholder="Ej: rayón de 10 cm">${esc(d.nota)}</textarea></label>
+  dialogo.innerHTML = `<form data-form="dano"><h2 tabindex="-1" autofocus>${esc(zonaDe(d.zona).nombre)}</h2>
+    <fieldset class="tipos"><legend>¿Qué daño tiene?</legend>${Object.entries(TIPOS_DANO).map(([k, t]) => `<label class="opcion"><input type="radio" name="tipo" value="${k}" ${d.tipo === k ? "checked" : ""} required><i style="background:${color(t)}"></i>${t.texto}</label>`).join("")}</fieldset>
+    <label>Comentario<textarea name="nota" maxlength="300" rows="3" placeholder="Ej: rayón de 10 cm">${esc(d.nota)}</textarea></label>
     <div class="botones">${esNuevo ? "" : `<button type="button" data-ac="quitar-dano">Quitar</button>`}<button type="button" data-ac="cerrar">Cancelar</button><button class="primario">Guardar</button></div></form>`;
   dialogo._dano = d; dialogo._nuevo = esNuevo; dialogo.showModal();
 }
@@ -254,15 +254,43 @@ async function finalizar() {
   Object.assign(i, { estado: "finalizada", finalizada: new Date().toISOString() }); D.anotar(i, "finalizó"); i._rev++; i._pendiente = true;
   try { await subirAhora(); }
   catch (e) { Object.assign(i, { estado: "borrador", finalizada: null, historial: antes }); i._rev++; await D.guardarLocal(i); throw e; }
-  lista = []; avisar("Inspección finalizada."); vistaFinalizada(); await descargar(i);
+  lista = []; avisar("Inspección finalizada."); vistaFinalizada();
+  if (puedeCompartir) { const a = await prepararPdf(i); if (insp === i) dialogoPdf(a); } else await descargar(i);
 }
 async function descargar(i) { (await crearPdf(i)).save(nombrePdf(i)); }
+
+/* Compartir: usa el menú del teléfono (WhatsApp, correo, AirDrop, Archivos…). El iPhone solo
+   lo abre justo después de un toque, por eso el PDF se prepara antes. */
+const puedeCompartir = (() => {
+  try { return matchMedia("(pointer:coarse)").matches && navigator.canShare({ files: [new File(["x"], "a.pdf", { type: "application/pdf" })] }); } catch { return false; }
+})();
+let listo = null; // {clave, promesa, archivo}
+function prepararPdf(i) {
+  const clave = `${i.id}-${i._rev}-${i.estado}-${i.actualizada}`;
+  if (listo?.clave === clave) return listo.promesa;
+  const este = listo = { clave };
+  este.promesa = crearPdf(i).then(p => este.archivo = new File([p.output("blob")], nombrePdf(i), { type: "application/pdf" }));
+  este.promesa.catch(() => { if (listo === este) listo = null; });
+  return este.promesa;
+}
+async function compartir(archivo) {
+  try { await navigator.share({ files: [archivo] }); }
+  catch (e) {
+    if (e.name === "AbortError") return; // la persona cerró el menú
+    if (e.name === "NotAllowedError" && !dialogo.open) return dialogoPdf(archivo); // pasó mucho tiempo desde el toque
+    throw new Error("No se pudo compartir. Usa Descargar.");
+  }
+}
+function dialogoPdf(archivo) {
+  dialogo.innerHTML = `<h2 tabindex="-1" autofocus>Informe listo</h2><p class="nota">${esc(archivo.name)}</p><div class="entrega"><button class="primario" data-ac="compartir-listo">${COMPARTIR} Compartir</button><button data-ac="descargar">Descargar</button><button data-ac="cerrar">Cerrar</button></div>`;
+  dialogo._archivo = archivo; if (!dialogo.open) dialogo.showModal();
+}
 
 function vistaFinalizada() {
   const v = insp.vehiculo, r = resumen(insp), d = DICTAMENES[insp.dictamen];
   const malos = ["malo", "regular"].flatMap(e => puntosDe(insp).filter(c => c.e === e));
   app.innerHTML = marco(`<div class="titular"><div><a href="#/">← Inspecciones</a><h1>${esc(v.placa)} · ${esc(v.modelo)} ${esc(v.anio)}</h1><small>${esc(insp.folio)} · ${esc(insp.tecnico.nombre)} · ${fechaHora(insp.finalizada)}</small> ${chapaPlan(insp)}</div>
-    <div class="botones">${D.esAdmin() ? `<button data-ac="eliminar">Eliminar</button><button data-ac="reabrir">Reabrir</button>` : ""}<button class="primario" data-ac="pdf">Descargar PDF</button></div></div>
+    <div class="botones">${D.esAdmin() ? `<button data-ac="eliminar">Eliminar</button><button data-ac="reabrir">Reabrir</button>` : ""}${puedeCompartir ? `<button data-ac="descargar">Descargar</button><button class="primario" data-ac="compartir">${COMPARTIR} Compartir PDF</button>` : `<button class="primario" data-ac="descargar">Descargar PDF</button>`}</div></div>
     <div class="dictamen" style="background:${d ? color(d) : "#64748b"}">${d?.texto || "Sin dictamen"}</div>
     <div class="cifras">${[["Bueno", r.bueno, "bueno"], ["Regular", r.regular, "regular"], ["Malo", r.malo, "malo"], ["Daños", conMapa(insp) ? r.danos : "-", "danos"]].map(([k, n, c]) => `<div class="c-${c}"><small>${k}</small><b>${n}</b></div>`).join("")}</div>
     <div class="${conMapa(insp) ? "doble" : ""}">${conMapa(insp) ? `<div class="tarjeta"><h2>Carrocería</h2>${svgAuto(insp.danos, false)}</div>` : ""}<div>
@@ -271,6 +299,7 @@ function vistaFinalizada() {
       <div class="tarjeta"><h2>Historial</h2><ul class="historial">${insp.historial.toReversed().map(h => `<li><b>${esc(h.quien)}</b> ${esc(h.accion)}<small>${fechaHora(h.fecha)}</small></li>`).join("")}</ul></div></div></div>
     ${insp.fotos.length ? `<div class="tarjeta"><h2>Fotos</h2><div class="fotos">${insp.fotos.map(f => `<figure><img data-img="${f.id}" alt="${esc(f.titulo)}"><figcaption>${esc(f.titulo)}</figcaption></figure>`).join("")}</div></div>` : ""}`, "");
   ponerFotos(insp);
+  if (puedeCompartir) prepararPdf(insp).catch(e => console.error(e));
 }
 
 /* ---------- Panel del administrador ---------- */
@@ -370,8 +399,7 @@ const formularios = {
   async llaves(f) { await D.renovarLlaves(f.tokenAdmin.trim(), f.tokenDatos.trim()); avisar("Llaves renovadas."); vistaLlaves(); },
   async dano(f) {
     const d = dialogo._dano;
-    if (f.zona !== d.zona) Object.assign(d, centroDe(f.zona));
-    Object.assign(d, { zona: f.zona, tipo: f.tipo, nota: f.nota.trim() });
+    Object.assign(d, { tipo: f.tipo, nota: f.nota.trim() });
     if (dialogo._nuevo) insp.danos.push(d);
     dialogo.close(); cambio(); pasoAuto();
   },
@@ -390,7 +418,10 @@ const acciones = {
   siguiente() { paso = pasos()[pasos().findIndex(p => p[0] === paso) + 1][0]; vistaEditor(); scrollTo(0, 0); },
   async subir() { if (await subirAhora()) { lista = []; avisar("Inspección guardada."); } },
   finalizar,
-  pdf: () => descargar(insp),
+  descargar: () => descargar(insp),
+  async pdf() { if (puedeCompartir) { const i = insp, a = await prepararPdf(i); if (insp === i) dialogoPdf(a); } else await descargar(insp); },
+  async compartir() { await compartir(listo?.archivo && listo.clave.startsWith(insp.id) ? listo.archivo : await prepararPdf(insp)); },
+  "compartir-listo": () => compartir(dialogo._archivo),
   async eliminar() {
     if (ocupado || !confirm(`¿Eliminar la inspección ${insp.vehiculo.placa || insp.folio}? Desaparecerá para todos.`)) return;
     clearTimeout(reloj); await D.eliminar(insp); insp = null; lista = []; location.hash = "#/"; avisar("Inspección eliminada.");

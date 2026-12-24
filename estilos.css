@@ -72,6 +72,8 @@ dialog { border:0; border-radius:15px; padding:1.3rem; width:min(460px,calc(100v
 .barras output { position:absolute; bottom:calc(100% - .6rem); transform:translateX(-50%); background:var(--tinta); color:#fff; font-size:.8rem; padding:.4rem .7rem; border-radius:7px; width:max-content; max-width:min(260px,100%); visibility:hidden; pointer-events:none; z-index:2; } .barras output.ver { visibility:visible; }
 summary { cursor:pointer; font-size:.86rem; color:var(--gris); padding:.4rem 0; } .simple { min-width:0; } .por-plan { margin:0; } .por-plan dt { font-size:.9rem; } .por-plan dd { margin:.15rem 0 .8rem; width:100%; } .por-plan .medida i { max-width:calc(100% - 2.5rem); }
 
+.entrega { display:grid; gap:.6rem; margin-top:1rem; } .entrega .primario { min-height:58px; font-size:1.1rem; } dialog h2:focus { outline:none; }
+
 /* ---------- Celular ---------- */
 @media (max-width:759px) {
   body { padding-bottom:env(safe-area-inset-bottom); }
