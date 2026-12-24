@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "usuarios": {
+  "jurandir": {
+   "sal": "lSKXx3fzlH4rqYucAPhxvg==",
+   "iter": 600000,
+   "llave": {
+    "iv": "ZyqU2cAtgjcZ+zMC",
+    "ct": "2+1fnSbNJMZ6lX8ZabBgEqlCYeLOFFdtT/PPR7PzfTBV6s7TDjvq1JY0glEsPIE7fvh63Mpq1CbDHQTh4VY="
+   },
+   "caja": {
+    "iv": "E+mcqMc+pajs4w9w",
+    "ct": "7ySjlQf6I9AKJjtleBWrsn27ziOHII2YwbOZ/oKvehjywKjWZ9gRbmZkk+ItOCwiQN2vHgQSmv+lEcQMn+gO8eXO9it/NnsZ+ohsk9Ki66sQ8qmsBvq1g4+bztWxCioIO6OKQ2ZE9RB+J4c1ibOdo0AkCPhFU/rtCUCohMBx6xwnKS2AZcOl5DPxXuziSqAEQA8mtBPgqtQggtRKUQBo5cIb2pkJwKbjLE0+uUUciPOrRHepSe21ZZliOHatggWh5CrjQNa1wK/YopivbMmjQ4e3ZnkM1MI7HlV5+n4gZXWrCQh/6tKl5Eo="
+   }
+  },
+  "pinto": {
+   "sal": "ZQLXdwjkuKasxIOhRst3Ag==",
+   "iter": 600000,
+   "llave": {
+    "iv": "DZyRNlAD3t3ZjEDr",
+    "ct": "zLvI/ilmgodYqpnTq7xrpPU7dWgs6Hv78SA/7Vo0K1pJEs7+upxCY6fkBPsUQFqpwT5EndBU6Gfn4alLe+M="
+   },
+   "caja": {
+    "iv": "cCTtxOqUk0u+O3Ye",
+    "ct": "pRM31Nv9COdtcHKXfFVD3Jdn+3g0pKho8aGtNsHd1/jd9ONnvNTadqiQtR8jMyFQWFpZQOmhZnGeRT6l1lNL9ogGjfkXqvr+z9gRVqL5VLCNEf0bDks8VebrdMX8c0An7rYz4Y4j57P4yVx0yqxlFXfrmwdYdY37Fe28AB/8R9vis3KxOYfwwIBSErNGcXAAUilc7BpN1uyh8G3NxEvLwUQjmlt1QZGZvxly7A=="
+   }
+  }
+ },
+ "admin": {
+  "iv": "q/kJZkJl0ZzhDGKb",
+  "ct": "mHurdJ99l92X5pr5akaKcb73uciKlwfKwPtMzlksBKdJMoPX+4baqB1XQb+L5+3Wc0K14qGTclJD7pufrAhB/Uou8gCQeKjD8dbwb4A4NGKUmPzlVyLP2QTNxc+BO7gMKRpjE4cKg1K3qSBDjCw6s0N9GJtNQJx2TmzKaZbFGJSkUTFj/Wm/OY1O5rY+m1Zv/Jy7qli6mZB4UmWyvg7O/fZyFScYRRATheaXlLEamEle29tueoIvcCGZ8MRteioLs6pSSS9E/T5UqGhtaTVFX27d/9EacT862U6LjXwdMZaXaQ9szUwaw0ZW8LCuONg1wT8ndZEfplna45D1zJM13Yv+DQqi4EAnEGd16FaKmq7HfaYvTmfxzO3OZb/0ezPQaiRvQVSvuH5CyX1Q5tbCGlJgMC1TAEHtBUeyZGLRvr27Yw2erIZblryoibu1nXGrGDg7gZKXiff3NhUqYmRAGNbYxaJJ0PA/f9mr+I8/qNtYo2Eo3s3hksg5WiOss2g2OPWBkBXRvBUwGiwBcaiGuu9zPM4bsBrcVOS3MhWWP+lV7ompfnErg2I1boSiHpmlq4aA2D1jEC4fTeAcB4A6ib9+K6cicFGPt0iSP1m9YkAzysPyLEyHOsicu4JeCtqJoWRVY1iPaW9C/gUzo1uDjGBvHVRwvcz7KsJe1zlnXMIiaNYUljNUGF/7uOHeVYdD3j8hlNNLK9lwnAD99iEOgZ2nvWABZG6vPESKv40me3ekLwwf7VzPZlZgPolp0opiydjaRO/pWX+RrHoEPnTnmrEVwZWCbIjwdv5dlg=="
+ }
+}
